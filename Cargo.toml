@@ -1,6 +1,6 @@
 [package]
 name = "usbnet-gate"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 license = "MIT"
 description = "Açık kaynak USB-over-network ağ geçidi (USB Network Gate eşdeğeri, sürücüsüz)"

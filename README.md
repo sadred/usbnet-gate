@@ -71,10 +71,34 @@ kind:  1 URB akışı · 2 UNLINK · 3 PING · 4 PONG · 5 BYE · 6 DEV
 
 yük = USB/IP PDU baytları (`CMD_SUBMIT`, `RET_SUBMIT`, …), 32 KiB parçalarla.
 
+## Önkoşullar (önce bunu okuyun)
+
+`usbnet.exe` tek başına **sanal USB aygıtı yaratan bir çekirdek sürücüsü içermez**; o işi açık kaynak
+USB/IP yığını yapar. Bu yüzden:
+
+| Nerede | Gerekli | Neden |
+|---|---|---|
+| **Sunucu PC** (cihazın takılı olduğu) | `usbipd-win` (kurulu + `usbipd` servisi çalışıyor) ve cihaz için `usbipd bind --busid <X>` | cihazı sürücüsünden alıp USB/IP'e verir |
+| **İstemci PC** (cihazı kullanacak) | `usbip-win2` VHCI sürücüsü + `usbip.exe` | yerel USB/IP ucunu gerçek USB aygıtına çevirir |
+
+```powershell
+winget install --exact dorssel.usbipd-win    # sunucu tarafı
+sc start usbipd                              # servis kapalıysa (yönetici)
+usbipd list                                  # busid'leri gör
+usbipd bind --busid 1-1.2                    # cihazı paylaşıma aç (yönetici)
+usbnet.exe doctor                            # her şeyi denetler + kendini sınar
+usbnet.exe demo                              # sürücüsüz kendi kendine sınama (3 senaryo)
+```
+
+`usbnet.exe`'yi çift tıklamak **hiçbir şey yapmaz** (komut satırı aracıdır, konsoldan çalıştırın).
+Hata mesajları Türkçe ve nedeni söyler; `doctor` hangi parçanın eksik olduğunu listeler.
+
 ## Kullanım
 
 ```bash
 cargo build --release
+usbnet doctor        # önkoşullar + kendini sınama
+usbnet demo          # sürücüsüz 3 senaryo
 
 # sunucu: yerel USB/IP cihazlarını listele
 usbnet devices --usbip 127.0.0.1:3240
