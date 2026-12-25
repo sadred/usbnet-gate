@@ -45,7 +45,8 @@ gerçek USB aygıtı gibi kullan.
 | sıkıştırma: zlib (boyut) / lz4 (hız) | zlib / lz4 (çerçeve bayrağı) | ✅ |
 | otomatik yeniden bağlanma | `--auto-reconnect` | ✅ |
 | izolasyon (session/user), RDP/Citrix kanalı | — | ❌ kapsam dışı |
-| lisans/aktivasyon, GUI | — | ❌ kapsam dışı (CLI) |
+| lisans/aktivasyon | — | ❌ kapsam dışı |
+| **GUI** (`UsbConfig.exe`: menü, iki sekme, diyaloglar, etkinlik günlüğü, durum çubuğu) | `usbnet-gui.exe` (tkinter) + `usbnet.exe daemon` (denetim 127.0.0.1:5475, JSON) | ✅ |
 | geri arama (callback) bağlantısı | — | ❌ v0.2 |
 | kernel sürücüsü (vuhub/fusbhub/eusbstub) | USB/IP (`usbipd-win` + `usbip-win2`) | açık kaynak, imzalı |
 
@@ -118,6 +119,25 @@ usbnet connect --remote 192.168.1.50:3777 --password gizli --crypt \
 usbnet enumerate --server 192.168.1.50:5473
 usbnet discover --seconds 3
 ```
+
+## GUI (masaüstü)
+
+UNG'nin `UsbConfig.exe` + `UsbService.exe` ayrımı gibi: **servis** (`usbnet.exe daemon`) paylaşımları ve
+uzak bağlantıları yönetir, **GUI** (`usbnet-gui.exe`) denetim kanalından (127.0.0.1:5475, tek satır JSON)
+konuşur. GUI servisi yoksa kendisi başlatır.
+
+```bat
+usbnet-gui.exe            :: masaüstü arayüzü (servisi otomatik başlatır)
+usbnet-gui.exe --demo     :: örnek satırlarla görsel deneme (servis gerekmez)
+usbnet.exe daemon         :: servisi elle çalıştır (isteğe bağlı: --control 127.0.0.1:5475 --usbip 127.0.0.1:3240)
+```
+
+Arayüz: menü (Dosya · Paylaş · Bağlan · Görünüm · Yardım), araç çubuğu, iki sekme
+(**Yerel USB cihazları** / **Uzak USB cihazları**), durum çubuğu (`Durum: …` + `In/Out`),
+ayrı **Etkinlik günlüğü** penceresi; diyaloglar: Paylaşım seçenekleri (TCP port, açıklama, parola,
+şifreleme, sıkıştırma zlib/lz4, uzaktan kesme izni), Sunucu ekle, Parolayla bağlan, Hakkında.
+
+![gui](gui/ekran.png)
 
 ## Testler
 

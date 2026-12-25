@@ -95,6 +95,13 @@ enum Cmd {
         #[arg(long)]
         mode: Option<u8>,
     },
+    /// Servis: paylaşımları ve uzak bağlantıları yöneten arka plan süreci (GUI bunu kullanır)
+    Daemon {
+        #[arg(long, default_value = "127.0.0.1:5475")]
+        control: String,
+        #[arg(long, default_value = DEFAULT_USBIP)]
+        usbip: String,
+    },
 }
 
 #[tokio::main]
@@ -235,6 +242,9 @@ async fn main() -> Result<()> {
             Some(2) => println!("[OK] {}", demo::scenario(true, 2, Some("gizli")).await?),
             Some(m) => anyhow::bail!("bilinmeyen mod {m} (0, 1, 2)"),
         },
+        Cmd::Daemon { control, usbip } => {
+            usbnet_gate::control::run_daemon(&control, &usbip).await?;
+        }
     }
     Ok(())
 }
